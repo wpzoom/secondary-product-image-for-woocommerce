@@ -240,6 +240,11 @@ if ( ! class_exists( 'WPZOOM_WC_Secondary_Image_Frontend' ) ) {
 				return $block_content;
 			}
 
+			// The Product Gallery block renders this block once per gallery slide.
+			if ( $this->is_product_gallery_image( $instance ) ) {
+				return $block_content;
+			}
+
 			$product_id = isset( $instance->context['postId'] ) ? absint( $instance->context['postId'] ) : 0;
 
 			if ( ! $product_id ) {
@@ -282,6 +287,32 @@ if ( ! class_exists( 'WPZOOM_WC_Secondary_Image_Frontend' ) ) {
 				$block_content,
 				$image_html
 			);
+		}
+
+		/**
+		 * Whether a Product Image block is a slide of the Product Gallery block.
+		 *
+		 * The gallery passes the slide's `imageId`, plus its own `hoverZoom` and
+		 * `fullScreenOnClick` settings, down to the Product Image block it renders.
+		 * Video slides get no `imageId`, so the gallery settings are checked too.
+		 *
+		 * @since 1.1.3
+		 * @param WP_Block $instance The block instance.
+		 * @return bool
+		 */
+		protected function is_product_gallery_image( $instance ) {
+
+			if ( ! $instance instanceof WP_Block ) {
+				return false;
+			}
+
+			if ( ! empty( $instance->context['imageId'] ) ) {
+				return true;
+			}
+
+			$context = is_array( $instance->available_context ) ? $instance->available_context : array();
+
+			return array_key_exists( 'hoverZoom', $context ) || array_key_exists( 'fullScreenOnClick', $context );
 		}
 
 		/**
